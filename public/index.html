@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>香港經典鋤大弟 (Big Two)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --felt-center: #0d5c46;
+      --felt-edge: #062c22;
+      --gold: #f5c542;
+      --gold-dark: #c7921e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 42%, var(--felt-center) 0%, #094031 55%, var(--felt-edge) 100%);
+      color: #f8fafc;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 16px 16px;
+      z-index: 0;
+    }
+
+    .table-ring {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+      width: min(86vw, 760px);
+      height: min(48vh, 380px);
+      border: 2px solid rgba(245, 197, 66, 0.16);
+      border-radius: 999px;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.25), 0 0 40px rgba(0, 0, 0, 0.15);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Playing Card Styling */
+    .playing-card {
+      position: relative;
+      width: clamp(54px, 11.5vw, 84px);
+      height: clamp(80px, 17vw, 122px);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 5px;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .playing-card.hand-card {
+      margin-left: 0;
+      transform: translateY(0);
+      will-change: transform;
+    }
+
+    .hand-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      width: 100%;
+      position: relative;
+    }
+
+    .two-row-hand .hand-row:nth-child(2) {
+      margin-top: clamp(-24px, -3.6vw, -16px);
+    }
+
+    .two-row-hand .playing-card.hand-card {
+      width: clamp(46px, 13vw, 60px);
+      height: clamp(66px, 18.5vw, 86px);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .playing-card.hand-card:not(.selected):hover {
+        border-color: rgba(245, 197, 66, 0.75);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42), 0 0 0 1.5px rgba(245, 197, 66, 0.45);
+      }
+    }
+
+    .playing-card.hand-card.selected {
+      transform: translateY(-20px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45), 0 0 0 2.5px rgba(245, 197, 66, 0.95);
+    }
+
+    .two-row-hand .playing-card.hand-card.selected {
+      transform: translateY(-13px);
+    }
+
+    /* Center Table Card Layout */
+    .table-cards-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+
+    .playing-card.table-card {
+      width: clamp(48px, 8.5vw, 68px);
+      height: clamp(68px, 12vw, 96px);
+      margin-left: 0;
+      padding: 5px 6px;
+      border-radius: 9px;
+      cursor: default;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      animation: cardDrop 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .playing-card.table-card .card-corner {
+      width: auto;
+      align-items: flex-start;
+    }
+
+    .playing-card.table-card .card-rank {
+      font-size: clamp(14px, 2.2vw, 19px);
+      line-height: 1;
+    }
+
+    .playing-card.table-card .card-suit-sm {
+      font-size: clamp(11px, 1.8vw, 15px);
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .playing-card.table-card .card-center-suit {
+      position: absolute;
+      top: auto;
+      left: auto;
+      right: 6px;
+      bottom: 4px;
+      transform: none;
+      font-size: clamp(20px, 3.6vw, 32px);
+      line-height: 1;
+      opacity: 0.92;
+    }
+
+    .playing-card.table-card .card-corner-bottom {
+      display: none;
+    }
+
+    @keyframes cardDrop {
+      from { opacity: 0; transform: translateY(-18px) scale(0.88); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-red { color: #dc2626; }
+    .card-black { color: #0f172a; }
+
+    .card-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      font-weight: 800;
+      width: 18px;
+    }
+
+    .card-rank {
+      font-size: clamp(13px, 2.5vw, 18px);
+      letter-spacing: -0.5px;
+    }
+
+    .card-suit-sm {
+      font-size: clamp(11px, 2vw, 15px);
+      margin-top: 1px;
+    }
+
+    .card-center-suit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(24px, 5vw, 38px);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .card-corner-bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .active-turn-ring {
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.75), 0 0 22px rgba(245, 197, 66, 0.45);
+    }
+
+    .game-btn {
+      font-weight: 700;
+      border-radius: 12px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.32), 0 6px 14px rgba(0, 0, 0, 0.25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .game-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.32);
+    }
+
+    .game-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .action-bubble {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .action-bubble.hidden-bubble {
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+    }
+
+    .glass-panel {
+      background: rgba(7, 34, 26, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 197, 66, 0.26);
+    }
+
+    .home-card {
+      background: linear-gradient(165deg, rgba(12, 54, 42, 0.96) 0%, rgba(6, 28, 22, 0.98) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 197, 66, 0.38);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .mini-emblem-card {
+      width: 34px;
+      height: 46px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.15); border-radius: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 197, 66, 0.35); border-radius: 6px; }
+  </style>
+</head>
+<body class="flex flex-col justify-between relative">
+  <!-- Decorative Table Ring -->
+  <div class="table-ring"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="relative z-20 flex items-center justify-between px-3 py-2 sm:px-5 sm:py-2.5 bg-black/35 border-b border-amber-400/20 backdrop-blur-md">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-slate-950 font-black text-base sm:text-lg shadow-md flex-shrink-0">
+        ♠
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-amber-300 leading-tight">香港鋤大弟</h1>
+        <div class="flex items-center flex-wrap gap-1.5 text-[11px] text-emerald-200/80">
+          <span id="roundDisplay">第 1 局</span>
+          <span id="topRoomBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-mono font-bold">
+            房號: <span id="topRoomCode">------</span>
+          </span>
+          <button id="topSyncBtn" type="button" class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold text-emerald-100 transition" title="點擊立即同步牌桌狀態">
+            <span id="topConnDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="topSyncLabel">🔄 同步</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+      <button id="btnSound" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold border border-white/10 transition" title="開關音效">
+        🔊 音效
+      </button>
+      <button id="btnRules" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold border border-white/10 transition">
+        📖 規則
+      </button>
+      <button id="btnHomeOrLeave" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-xs sm:text-sm font-bold border border-amber-400/30 transition">
+        🏠 首頁
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Table Area -->
+  <main class="relative z-10 flex-1 flex flex-col justify-between px-2 py-2 sm:px-6 sm:py-3 max-w-6xl w-full mx-auto overflow-hidden">
+
+    <!-- Top Player (Relative Seat 2) -->
+    <div class="flex justify-center items-start pt-1">
+      <div id="seat-2" class="glass-panel rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2.5 sm:gap-3 relative transition-all duration-200 min-w-[170px] sm:min-w-[210px]">
+        <div id="avatar-2" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-900/90 border border-amber-400/40 flex items-center justify-center text-lg sm:text-xl shadow-inner">🤖</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="name-2" class="font-bold text-xs sm:text-sm truncate text-white">電腦 阿強</span>
+            <span id="badge-2" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/80 text-slate-200 font-semibold">AI</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] sm:text-xs text-emerald-200/90 mt-0.5">
+            <span>剩 <strong id="cardsCount-2" class="text-amber-300 text-sm">13</strong> 張</span>
+            <span class="text-white/30">|</span>
+            <span>分: <strong id="score-2" class="text-white">0</strong></span>
+          </div>
+        </div>
+        <div id="bubble-2" class="action-bubble hidden-bubble absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold shadow-lg border"></div>
+      </div>
+    </div>
+
+    <!-- Middle Row: Left Player (Seat 3) + Center Table + Right Player (Seat 1) -->
+    <div class="flex items-center justify-between gap-2 flex-1 my-1 sm:my-2 min-h-0">
+
+      <!-- Left Player (Relative Seat 3) -->
+      <div class="flex flex-col items-start">
+        <div id="seat-3" class="glass-panel rounded-2xl px-2 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center gap-1 relative transition-all duration-200 w-[82px] sm:w-[132px]">
+          <div id="avatar-3" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-900/90 border border-amber-400/40 flex items-center justify-center text-lg sm:text-2xl shadow-inner">🦊</div>
+          <div class="text-center w-full">
+            <div id="name-3" class="font-bold text-xs sm:text-sm truncate text-white">電腦 細妹</div>
+            <div class="flex justify-center mt-0.5">
+              <span id="badge-3" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/80 text-slate-200 font-semibold">AI</span>
+            </div>
+            <div class="text-[11px] sm:text-xs text-emerald-200/90 mt-1">
+              剩 <strong id="cardsCount-3" class="text-amber-300 text-sm">13</strong> 張
+            </div>
+            <div class="text-[11px] text-emerald-200/75">
+              分: <strong id="score-3" class="text-white">0</strong>
+            </div>
+          </div>
+          <div id="bubble-3" class="action-bubble hidden-bubble absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold shadow-lg border"></div>
+        </div>
+      </div>
+
+      <!-- Center Table Play Area -->
+      <div class="flex-1 flex flex-col items-center justify-center min-w-0 px-1">
+        <div id="tableStatusText" class="text-xs sm:text-sm font-semibold text-amber-200/90 bg-black/30 px-3 py-1 rounded-full border border-amber-400/20 mb-2 sm:mb-3 text-center">
+          準備開局...
+        </div>
+        <div id="tableCardsContainer" class="flex flex-col items-center justify-center gap-1.5 sm:gap-2 min-h-[82px] sm:min-h-[116px] w-full">
+          <div class="text-emerald-200/40 text-xs sm:text-sm font-medium border border-dashed border-emerald-300/20 rounded-xl px-5 py-4">
+            桌面暫無出牌
+          </div>
+        </div>
+        <div id="tableHandLabel" class="mt-2 h-6 flex items-center justify-center"></div>
+      </div>
+
+      <!-- Right Player (Relative Seat 1) -->
+      <div class="flex flex-col items-end">
+        <div id="seat-1" class="glass-panel rounded-2xl px-2 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center gap-1 relative transition-all duration-200 w-[82px] sm:w-[132px]">
+          <div id="avatar-1" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-900/90 border border-amber-400/40 flex items-center justify-center text-lg sm:text-2xl shadow-inner">🦁</div>
+          <div class="text-center w-full">
+            <div id="name-1" class="font-bold text-xs sm:text-sm truncate text-white">電腦 大雄</div>
+            <div class="flex justify-center mt-0.5">
+              <span id="badge-1" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/80 text-slate-200 font-semibold">AI</span>
+            </div>
+            <div class="text-[11px] sm:text-xs text-emerald-200/90 mt-1">
+              剩 <strong id="cardsCount-1" class="text-amber-300 text-sm">13</strong> 張
+            </div>
+            <div class="text-[11px] text-emerald-200/75">
+              分: <strong id="score-1" class="text-white">0</strong>
+            </div>
+          </div>
+          <div id="bubble-1" class="action-bubble hidden-bubble absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold shadow-lg border"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Area: My Info, Selection Preview, Hand Cards, Action Buttons -->
+    <section class="flex flex-col items-center w-full pb-1 sm:pb-2">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-1.5 px-1">
+        <div id="seat-0" class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-2 relative transition-all duration-200">
+          <span id="avatar-0" class="text-lg">😎</span>
+          <span id="name-0" class="font-bold text-xs sm:text-sm text-white">你</span>
+          <span id="badge-0" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-600/80 text-white font-semibold">我</span>
+          <span class="text-xs text-emerald-200/80 ml-1">剩 <strong id="cardsCount-0" class="text-amber-300">13</strong> 張</span>
+          <span class="text-xs text-emerald-200/80">分: <strong id="score-0" class="text-white">0</strong></span>
+          <div id="bubble-0" class="action-bubble hidden-bubble absolute -top-7 left-4 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold shadow-lg border"></div>
+        </div>
+
+        <div id="selectionPreview" class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-black/35 border border-white/10 text-emerald-100">
+          點擊手牌選擇出牌
+        </div>
+      </div>
+
+      <!-- My Hand Cards -->
+      <div id="myHandWrapper" class="w-full flex justify-center items-end pt-6 pb-1.5 px-1 sm:px-2 overflow-visible min-h-[112px] sm:min-h-[148px]">
+        <div id="myHandContainer" class="flex flex-col items-center justify-end w-full"></div>
+      </div>
+
+      <!-- Action Buttons Row -->
+      <div class="w-full flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-1">
+        <button id="btnSort" type="button" class="game-btn px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm bg-slate-700 hover:bg-slate-600 text-white border border-slate-500/40">
+          ⇅ 按點數
+        </button>
+        <button id="btnClear" type="button" class="game-btn px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm bg-slate-700 hover:bg-slate-600 text-white border border-slate-500/40">
+          ✖ 重選
+        </button>
+        <button id="btnHint" type="button" class="game-btn px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/40">
+          💡 提示
+        </button>
+        <button id="btnPass" type="button" class="game-btn px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm bg-rose-600 hover:bg-rose-500 text-white border border-rose-400/40">
+          ✋ PASS
+        </button>
+        <button id="btnPlay" type="button" class="game-btn px-5 py-2 sm:px-7 sm:py-2.5 text-sm sm:text-base bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 border border-amber-200/70">
+          🃏 出牌
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-[55] flex-shrink-0 text-center py-1 px-3 bg-black/45 border-t border-amber-400/20 backdrop-blur-md text-[11px] text-emerald-200/80 tracking-wide">
+    Created by Mr. K.H. SIT. All rights reserved.
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Welcome / Home Modal -->
+  <div id="welcomeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md px-3 pt-4 pb-11 sm:px-4 sm:py-10 overflow-y-auto">
+    <div class="home-card rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-auto flex flex-col max-h-[calc(100vh-4.5rem)]">
+      <!-- Hero Banner -->
+      <div class="relative px-5 pt-5 pb-4 text-center bg-gradient-to-b from-amber-400/12 via-emerald-900/20 to-transparent border-b border-amber-400/15 flex-shrink-0">
+        <div class="flex items-center justify-center mb-2.5 h-12 relative">
+          <div class="mini-emblem-card text-red-600 -rotate-12 -mr-2.5">
+            <span class="text-xs">3</span>
+            <span class="text-sm mt-0.5">♦</span>
+          </div>
+          <div class="mini-emblem-card text-slate-900 rotate-12 -ml-2.5 z-10 border-amber-400/80">
+            <span class="text-xs">2</span>
+            <span class="text-sm mt-0.5">♠</span>
+          </div>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-wide bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">
+          香港經典鋤大弟
+        </h2>
+        <p class="text-xs text-emerald-200/80 mt-1">
+          正宗港式牌規 · 跨帳號 1–4 人即時連線，空位自動補電腦
+        </p>
+
+        <!-- Mode Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/45 border border-white/10 mt-4">
+          <button id="tabOnline" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow-md">
+            🌐 好友連線對戰
+          </button>
+          <button id="tabSingle" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100/85 hover:bg-white/10">
+            🤖 單人離線練習
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Body Content -->
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <!-- Tab Panel 1: Online Multiplayer -->
+        <div id="panelOnline" class="space-y-3.5">
+          <!-- Connection Status Bar -->
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="netStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse flex-shrink-0"></span>
+              <span id="netStatusText" class="text-emerald-100 font-medium truncate">正在連線伺服器...</span>
+            </div>
+            <button id="btnRetryNet" type="button" class="ml-2 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-amber-300 flex-shrink-0 transition">
+              🔄 重連
+            </button>
+          </div>
+
+          <!-- Nickname Input -->
+          <div>
+            <label for="inputNickname" class="block text-xs font-semibold text-emerald-200/90 mb-1.5">玩家暱稱</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm opacity-80">👤</span>
+              <input id="inputNickname" type="text" maxlength="12" placeholder="輸入你的名稱（例如：賭神）"
+                class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-white placeholder-emerald-200/35 text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 transition">
+            </div>
+          </div>
+
+          <!-- Create Room Button -->
+          <button id="btnCreateRoom" type="button" disabled
+            class="game-btn w-full py-3 text-sm sm:text-base bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 border border-amber-200/70">
+            ➕ 建立新房間（當房主）
+          </button>
+
+          <!-- Divider -->
+          <div class="flex items-center gap-3 py-0.5">
+            <div class="h-px flex-1 bg-white/10"></div>
+            <span class="text-[11px] font-semibold text-emerald-200/55">或輸入 6 碼房號加入</span>
+            <div class="h-px flex-1 bg-white/10"></div>
+          </div>
+
+          <!-- Join Room by Code -->
+          <div class="flex gap-2">
+            <input id="inputRoomCode" type="text" maxlength="10" placeholder="例如：K8M4P2"
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-amber-300 font-mono font-bold tracking-widest uppercase placeholder-emerald-200/30 text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 transition">
+            <button id="btnJoinRoom" type="button" disabled
+              class="game-btn px-5 py-2.5 text-sm bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 border border-emerald-300/60 flex-shrink-0">
+              加入房間
+            </button>
+          </div>
+
+          <!-- Inline Feedback -->
+          <div id="multiplayerFeedback" class="hidden text-xs font-semibold px-3 py-2 rounded-xl border"></div>
+
+          <!-- Open Rooms List -->
+          <div class="pt-1">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-emerald-200/90">🏠 等待中的公開房間</span>
+              <span class="text-[11px] text-emerald-300/60">即時更新</span>
+            </div>
+            <div id="openRoomsList" class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+              <div class="text-center text-xs text-emerald-200/50 py-3 rounded-xl bg-black/30 border border-white/5">
+                暫無公開房間，可點擊上方建立新房間
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Panel 2: Single Player -->
+        <div id="panelSingle" class="hidden space-y-4">
+          <div class="p-3.5 rounded-2xl bg-black/35 border border-emerald-400/20 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-xl flex-shrink-0">
+              🃏
+            </div>
+            <div class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+              <div class="font-bold text-amber-300 mb-0.5">單人離線練習模式</div>
+              對戰 3 位智能虛擬電腦，無需網路連線，支援完整港式炒牌計分與出牌提示！
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-emerald-200/90 mb-2">電腦出牌速度</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-speed="550" type="button" class="speed-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-black/40 text-emerald-100 hover:bg-white/10 transition">⚡ 快速</button>
+              <button data-speed="950" type="button" class="speed-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-amber-400 bg-amber-400/20 text-amber-300 transition">🎯 標準</button>
+              <button data-speed="1400" type="button" class="speed-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-black/40 text-emerald-100 hover:bg-white/10 transition">🐢 慢速</button>
+            </div>
+          </div>
+
+          <button id="btnStartSingle" type="button"
+            class="game-btn w-full py-3.5 text-base bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 border border-amber-200/70">
+            🎮 開始單人對局
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Room Lobby Modal -->
+  <div id="lobbyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-amber-400/35">
+      <div class="text-center mb-4">
+        <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">多人連線房間大廳</span>
+        <div class="mt-2 flex items-center justify-center gap-2">
+          <span id="lobbyRoomCode" class="text-3xl font-mono font-black tracking-widest text-amber-300 bg-black/45 px-4 py-1.5 rounded-2xl border border-amber-400/40">------</span>
+          <button id="btnCopyCode" type="button" class="game-btn px-3 py-2 text-xs bg-white/15 hover:bg-white/25 text-white border border-white/20">
+            📋 複製
+          </button>
+        </div>
+        <p class="text-xs text-emerald-200/75 mt-2">將 6 碼房號分享給好友，最多 4 名真人同時對戰</p>
+        <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/40 border border-white/10 text-emerald-200">
+          <span id="lobbyBridgeDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="lobbyBridgeText">Netlify 雲端連線就緒</span>
+        </div>
+      </div>
+
+      <div id="lobbySeatsGrid" class="grid grid-cols-2 gap-2.5 mb-4"></div>
+
+      <div id="lobbyStatusHint" class="text-center text-xs text-amber-200/90 bg-black/30 rounded-xl py-2 px-3 mb-4 border border-amber-400/20">
+        等待房主開始對局...
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="btnLobbyLeave" type="button" class="game-btn flex-1 py-3 text-sm bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-400/40">
+          🚪 離開房間
+        </button>
+        <button id="btnHostStart" type="button" class="game-btn flex-[2] py-3 text-sm bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 border border-amber-200/60">
+          ⚡ 開始對局 (自動補電腦)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Rules Modal -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-amber-400/35 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+        <h3 class="text-lg sm:text-xl font-black text-amber-300">📖 香港鋤大弟規則</h3>
+        <button id="btnCloseRules" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold">✕</button>
+      </div>
+      <div class="overflow-y-auto space-y-3 text-xs sm:text-sm text-emerald-100/90 pr-1 leading-relaxed">
+        <div>
+          <h4 class="font-bold text-amber-300 mb-1">1. 牌面與花色大小</h4>
+          <p>• 點數大小：<strong class="text-white">2 &gt; A &gt; K &gt; Q &gt; J &gt; 10 &gt; 9 &gt; 8 &gt; 7 &gt; 6 &gt; 5 &gt; 4 &gt; 3</strong></p>
+          <p>• 花色大小：<strong class="text-white">♠ 葵扇 &gt; ♥ 紅心 &gt; ♣ 梅花 &gt; ♦ 階磚</strong></p>
+        </div>
+        <div>
+          <h4 class="font-bold text-amber-300 mb-1">2. 開局與出牌</h4>
+          <p>• 每局持有 <strong class="text-white">♦3（階磚三）</strong> 的玩家先出，首手牌必須包含 ♦3。</p>
+          <p>• 其餘玩家需打出<strong>張數相同且更大</strong>的牌型，或選擇 PASS。若其餘三家均 PASS，最後出牌者獲得自由出牌權。</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-amber-300 mb-1">3. 五張牌型大小順序</h4>
+          <p class="bg-black/30 p-2.5 rounded-xl border border-white/10">
+            <strong class="text-amber-300">同花順</strong> &gt; <strong class="text-amber-200">金剛 (四條+單張)</strong> &gt; <strong class="text-emerald-200">夫佬 (三條+一對)</strong> &gt; <strong class="text-sky-200">同花</strong> &gt; <strong class="text-white">蛇 (順子)</strong>
+          </p>
+        </div>
+        <div>
+          <h4 class="font-bold text-amber-300 mb-1">4. 炒牌計分規則</h4>
+          <p>• 最先打完手牌者勝出，其餘玩家按剩餘手牌計算失分：</p>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5 text-emerald-100/80">
+            <li>剩餘 1 – 7 張：每張 1 分（×1）</li>
+            <li>剩餘 8 – 9 張：<strong>雙炒</strong>（×2）</li>
+            <li>剩餘 10 – 12 張：<strong>三炒</strong>（×3）</li>
+            <li>剩餘 13 張：<strong>全炒</strong>（×4）</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-amber-300 mb-1">5. 多人連線說明</h4>
+          <p>• 支援跨帳號、跨裝置 1–4 名真人同桌對戰；開局時空位自動補上智能電腦。若手機切換網路造成短暫延遲，可點擊頂部「🔄 同步」立即校對牌桌。</p>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-white/10">
+        <button id="btnRulesOk" type="button" class="game-btn w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm">明白了！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Round Result Modal -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-amber-400/40">
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-1">🏆</div>
+        <h3 id="resultTitle" class="text-2xl font-black text-amber-300">本局結算</h3>
+        <p id="resultSubtitle" class="text-xs sm:text-sm text-emerald-200/85 mt-1"></p>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden border border-white/10 bg-black/35 mb-5">
+        <table class="w-full text-xs sm:text-sm text-left">
+          <thead class="bg-white/10 text-amber-200">
+            <tr>
+              <th class="py-2 px-3">玩家</th>
+              <th class="py-2 px-2 text-center">剩牌</th>
+              <th class="py-2 px-2 text-center">本局</th>
+              <th class="py-2 px-3 text-right">總分</th>
+            </tr>
+          </thead>
+          <tbody id="resultTableBody" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="btnResultHome" type="button" class="game-btn flex-1 py-3 text-sm bg-slate-700 hover:bg-slate-600 text-white border border-slate-500/40">
+          🏠 返回首頁
+        </button>
+        <button id="btnNextRound" type="button" class="game-btn flex-[2] py-3 text-sm bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 border border-amber-200/60">
+          ▶ 再來一局
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
+    <div id="toastInner" class="px-4 py-2.5 rounded-2xl shadow-2xl font-bold text-xs sm:text-sm border backdrop-blur-md"></div>
+  </div>
+
+  <!-- ==================== GAME SCRIPT ==================== -->
+  <script type="module">
+    'use strict';
+
+    /* =========================================================
+       1. CONSTANTS & DEFINITIONS
+       ========================================================= */
+    const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
+    const SUITS = ['♦', '♣', '♥', '♠']; // 0: Diamond, 1: Club, 2: Heart, 3: Spade
+    const SUIT_IS_RED = [true, false, true, false];
+
+    const DEFAULT_AI_NAMES = ['你', '電腦 大雄', '電腦 阿強', '電腦 細妹'];
+    const DEFAULT_AI_AVATARS = ['😎', '🦁', '🤖', '🦊'];
+    const HUMAN_AVATARS = ['😎', '🐯', '🐼', '🦄'];
+
+    const FIVE_TYPE_RANK = {
+      straight: 1,
+      flush: 2,
+      fullhouse: 3,
+      four: 4,
+      straightflush: 5
+    };
+
+    const API_ROOMS_URL = '/api/rooms';
+
+    /* =========================================================
+       2. SOUND SYNTHESIZER (WEB AUDIO API)
+       ========================================================= */
+    const sound = {
+      ctx: null,
+      muted: false,
+      ensureCtx() {
+        if (this.muted) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (e) {
+          return null;
+        }
+      },
+      tone(freq, duration = 0.09, type = 'sine', vol = 0.12, delay = 0) {
+        try {
+          const ctx = this.ensureCtx();
+          if (!ctx || ctx.state === 'closed') return;
+          const safeDur = Math.max(0.03, duration);
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + safeDur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + safeDur + 0.02);
+        } catch (e) {}
+      },
+      click() { this.tone(560, 0.05, 'triangle', 0.08); },
+      play() {
+        this.tone(320, 0.07, 'triangle', 0.12, 0);
+        this.tone(480, 0.09, 'triangle', 0.11, 0.04);
+      },
+      bigPlay() {
+        this.tone(392, 0.1, 'triangle', 0.14, 0);
+        this.tone(523, 0.12, 'triangle', 0.14, 0.06);
+        this.tone(659, 0.16, 'sine', 0.15, 0.12);
+      },
+      pass() { this.tone(210, 0.11, 'sine', 0.09); },
+      error() {
+        this.tone(180, 0.1, 'sawtooth', 0.07, 0);
+        this.tone(150, 0.12, 'sawtooth', 0.07, 0.08);
+      },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.13, i * 0.09));
+      }
+    };
+
+    /* =========================================================
+       3. DOM REFERENCES
+       ========================================================= */
+    const dom = {
+      welcomeModal: document.getElementById('welcomeModal'),
+      tabOnline: document.getElementById('tabOnline'),
+      tabSingle: document.getElementById('tabSingle'),
+      panelOnline: document.getElementById('panelOnline'),
+      panelSingle: document.getElementById('panelSingle'),
+      netStatusDot: document.getElementById('netStatusDot'),
+      netStatusText: document.getElementById('netStatusText'),
+      btnRetryNet: document.getElementById('btnRetryNet'),
+      inputNickname: document.getElementById('inputNickname'),
+      btnCreateRoom: document.getElementById('btnCreateRoom'),
+      inputRoomCode: document.getElementById('inputRoomCode'),
+      btnJoinRoom: document.getElementById('btnJoinRoom'),
+      multiplayerFeedback: document.getElementById('multiplayerFeedback'),
+      openRoomsList: document.getElementById('openRoomsList'),
+      btnStartSingle: document.getElementById('btnStartSingle'),
+
+      lobbyModal: document.getElementById('lobbyModal'),
+      lobbyRoomCode: document.getElementById('lobbyRoomCode'),
+      btnCopyCode: document.getElementById('btnCopyCode'),
+      lobbyBridgeDot: document.getElementById('lobbyBridgeDot'),
+      lobbyBridgeText: document.getElementById('lobbyBridgeText'),
+      lobbySeatsGrid: document.getElementById('lobbySeatsGrid'),
+      lobbyStatusHint: document.getElementById('lobbyStatusHint'),
+      btnHostStart: document.getElementById('btnHostStart'),
+      btnLobbyLeave: document.getElementById('btnLobbyLeave'),
+
+      rulesModal: document.getElementById('rulesModal'),
+      btnCloseRules: document.getElementById('btnCloseRules'),
+      btnRulesOk: document.getElementById('btnRulesOk'),
+
+      resultModal: document.getElementById('resultModal'),
+      resultTitle: document.getElementById('resultTitle'),
+      resultSubtitle: document.getElementById('resultSubtitle'),
+      resultTableBody: document.getElementById('resultTableBody'),
+      btnNextRound: document.getElementById('btnNextRound'),
+      btnResultHome: document.getElementById('btnResultHome'),
+
+      topRoomBadge: document.getElementById('topRoomBadge'),
+      topRoomCode: document.getElementById('topRoomCode'),
+      topSyncBtn: document.getElementById('topSyncBtn'),
+      topConnDot: document.getElementById('topConnDot'),
+      topSyncLabel: document.getElementById('topSyncLabel'),
+      roundDisplay: document.getElementById('roundDisplay'),
+      btnSound: document.getElementById('btnSound'),
+      btnRules: document.getElementById('btnRules'),
+      btnHomeOrLeave: document.getElementById('btnHomeOrLeave'),
+
+      tableStatusText: document.getElementById('tableStatusText'),
+      tableCardsContainer: document.getElementById('tableCardsContainer'),
+      tableHandLabel: document.getElementById('tableHandLabel'),
+
+      selectionPreview: document.getElementById('selectionPreview'),
+      myHandWrapper: document.getElementById('myHandWrapper'),
+      myHandContainer: document.getElementById('myHandContainer'),
+      btnSort: document.getElementById('btnSort'),
+      btnClear: document.getElementById('btnClear'),
+      btnHint: document.getElementById('btnHint'),
+      btnPass: document.getElementById('btnPass'),
+      btnPlay: document.getElementById('btnPlay'),
+
+      toastBox: document.getElementById('toastBox'),
+      toastInner: document.getElementById('toastInner')
+    };
+
+    /* =========================================================
+       4. APPLICATION & NETWORK STATE
+       ========================================================= */
+    function getOrCreateTabPlayerId() {
+      try {
+        let id = sessionStorage.getItem('bigtwo_tab_pid');
+        if (!id) {
+          id = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36).slice(-4);
+          sessionStorage.setItem('bigtwo_tab_pid', id);
+        }
+        return id;
+      } catch (e) {
+        return 'p_' + Math.random().toString(36).slice(2, 11);
+      }
+    }
+
+    function createDefaultSeats() {
+      return [
+        { uid: null, name: DEFAULT_AI_NAMES[0], avatar: DEFAULT_AI_AVATARS[0], isAI: false },
+        { uid: null, name: DEFAULT_AI_NAMES[1], avatar: DEFAULT_AI_AVATARS[1], isAI: true },
+        { uid: null, name: DEFAULT_AI_NAMES[2], avatar: DEFAULT_AI_AVATARS[2], isAI: true },
+        { uid: null, name: DEFAULT_AI_NAMES[3], avatar: DEFAULT_AI_AVATARS[3], isAI: true }
+      ];
+    }
+
+    function createEmptyBubbles() {
+      return [
+        { text: '', style: 'neutral' },
+        { text: '', style: 'neutral' },
+        { text: '', style: 'neutral' },
+        { text: '', style: 'neutral' }
+      ];
+    }
+
+    const state = {
+      mode: 'single', // 'single' | 'online'
+      status: 'idle', // 'idle' | 'waiting' | 'playing' | 'finished'
+      roomCode: null,
+      hostId: null,
+      mySeatIndex: 0,
+      round: 1,
+      aiDelayMs: 950,
+      sortBy: 'rank',
+
+      seats: createDefaultSeats(),
+      scores: [0, 0, 0, 0],
+      hands: [[], [], [], []],
+      bubbles: createEmptyBubbles(),
+      tableHand: null,
+      currentPlayer: 0,
+      lastPlayedBy: -1,
+      isFirstTurnOfGame: true,
+      winnerIdx: -1,
+      roundDeltas: [0, 0, 0, 0],
+
+      selectedIds: new Set(),
+      hintCache: [],
+      hintIndex: 0,
+      aiTimer: null,
+      aiScheduledAt: 0,
+      aiWatchdogTimer: null,
+      isSubmitting: false,
+      lastSeenSeq: 0,
+      lastSeenRev: 0,
+      lastStateReceivedAt: 0
+    };
+
+    const net = {
+      ready: false,
+      initializing: false,
+      playerId: getOrCreateTabPlayerId(),
+      openRooms: [],
+      pollTimer: null,
+      pollInFlight: false,
+      lobbyRefreshTimer: null,
+      pendingMove: false,
+      consecutivePollErrors: 0
+    };
+
+    /* =========================================================
+       5. UTILITY & UI FEEDBACK HELPERS
+       ========================================================= */
+    function withTimeout(promise, ms, errMsg) {
+      let timer = null;
+      const guarded = Promise.resolve(promise);
+      guarded.catch(() => {});
+      return new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error(errMsg)), ms);
+        guarded.then(
+          (v) => { clearTimeout(timer); resolve(v); },
+          (e) => { clearTimeout(timer); reject(e); }
+        );
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = true) {
+      dom.toastInner.textContent = msg;
+      dom.toastInner.className = isError
+        ? 'px-4 py-2.5 rounded-2xl shadow-2xl font-bold text-xs sm:text-sm border backdrop-blur-md bg-rose-950/90 text-rose-100 border-rose-400/60'
+        : 'px-4 py-2.5 rounded-2xl shadow-2xl font-bold text-xs sm:text-sm border backdrop-blur-md bg-emerald-950/90 text-amber-200 border-amber-400/60';
+      dom.toastBox.classList.remove('opacity-0', '-translate-y-2');
+      dom.toastBox.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        dom.toastBox.classList.remove('opacity-100', 'translate-y-0');
+        dom.toastBox.classList.add('opacity-0', '-translate-y-2');
+      }, 2800);
+    }
+
+    function setMultiplayerFeedback(msg, type = 'info') {
+      if (!msg) {
+        dom.multiplayerFeedback.classList.add('hidden');
+        return;
+      }
+      dom.multiplayerFeedback.textContent = msg;
+      dom.multiplayerFeedback.classList.remove('hidden');
+      if (type === 'error') {
+        dom.multiplayerFeedback.className = 'text-xs font-semibold px-3 py-2 rounded-xl border bg-rose-950/70 text-rose-200 border-rose-400/40';
+      } else if (type === 'success') {
+        dom.multiplayerFeedback.className = 'text-xs font-semibold px-3 py-2 rounded-xl border bg-emerald-950/70 text-emerald-200 border-emerald-400/40';
+      } else {
+        dom.multiplayerFeedback.className = 'text-xs font-semibold px-3 py-2 rounded-xl border bg-amber-950/60 text-amber-200 border-amber-400/40';
+      }
+    }
+
+    function setNetStatus(text, colorClass, readyFlag) {
+      net.ready = readyFlag;
+      dom.netStatusText.textContent = text;
+      dom.netStatusDot.className = `w-2.5 h-2.5 rounded-full flex-shrink-0 ${colorClass}`;
+      dom.btnCreateRoom.disabled = !readyFlag;
+      dom.btnJoinRoom.disabled = !readyFlag;
+    }
+
+    function updateLobbyBridgeBadge() {
+      if (!dom.lobbyBridgeDot || !dom.lobbyBridgeText) return;
+      dom.lobbyBridgeDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      dom.lobbyBridgeText.textContent = 'Netlify 雲端房間已建立（HTTPS 443）· 任何裝置皆可加入';
+    }
+
+    function updateTopConnIndicator(status = 'ok') {
+      if (!dom.topConnDot || !dom.topSyncLabel) return;
+      if (status === 'reconnecting') {
+        dom.topConnDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse';
+        dom.topSyncLabel.textContent = '重連中...';
+      } else if (status === 'syncing') {
+        dom.topConnDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+        dom.topSyncLabel.textContent = '同步中...';
+      } else {
+        dom.topConnDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        dom.topSyncLabel.textContent = '🔄 同步';
+      }
+    }
+
+    function getMyNickname() {
+      const val = (dom.inputNickname.value || '').trim();
+      return val || `玩家${net.playerId.slice(-3).toUpperCase()}`;
+    }
+
+    function sanitizeRoomCode(raw) {
+      return (raw || '')
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[^A-Za-z0-9]/g, '')
+        .toUpperCase()
+        .slice(0, 6);
+    }
+
+    function isHost() {
+      return state.mode === 'online' && state.hostId === net.playerId;
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) return true;
+      } catch (e) {}
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    /* =========================================================
+       6. BIG TWO CARD ENGINE & HAND EVALUATOR
+       ========================================================= */
+    function cardFromVal(val) {
+      const v = Math.max(0, Math.min(51, Number(val) || 0));
+      const r = Math.floor(v / 4);
+      const s = v % 4;
+      return { id: `${r}_${s}`, rank: r, suit: s, label: RANKS[r], suitSymbol: SUITS[s], val: v };
+    }
+
+    function createDeck() {
+      const deck = [];
+      for (let v = 0; v < 52; v++) deck.push(cardFromVal(v));
+      return deck;
+    }
+
+    function shuffleDeck(deck) {
+      const arr = [...deck];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function sortCards(cards, mode = 'rank') {
+      return [...(cards || [])].sort((a, b) => {
+        if (mode === 'suit') {
+          if (a.suit !== b.suit) return a.suit - b.suit;
+          return a.rank - b.rank;
+        }
+        return a.val - b.val;
+      });
+    }
+
+    // Rank indices: 3=0, 4=1, ..., 10=7, J=8, Q=9, K=10, A=11, 2=12
+    function evaluateStraight(sortedByRank) {
+      const r = sortedByRank.map(c => c.rank);
+      if (r[4] - r[0] === 4 && new Set(r).size === 5 && r[4] <= 11) {
+        return { keyVal: sortedByRank[4].val };
+      }
+      // A-2-3-4-5 => [0,1,2,11,12]
+      if (r[0] === 0 && r[1] === 1 && r[2] === 2 && r[3] === 11 && r[4] === 12) {
+        return { keyVal: sortedByRank[4].val };
+      }
+      // 2-3-4-5-6 => [0,1,2,3,12]
+      if (r[0] === 0 && r[1] === 1 && r[2] === 2 && r[3] === 3 && r[4] === 12) {
+        return { keyVal: sortedByRank[4].val + 4 };
+      }
+      return null;
+    }
+
+    function evaluateHand(cards) {
+      if (!cards || cards.length === 0) return null;
+      const sorted = sortCards(cards, 'rank');
+      const len = sorted.length;
+
+      if (len === 1) {
+        return {
+          type: 'single', count: 1, fiveRank: 0, keyVal: sorted[0].val, cards: sorted,
+          displayName: `單張 ${sorted[0].suitSymbol}${sorted[0].label}`
+        };
+      }
+      if (len === 2 && sorted[0].rank === sorted[1].rank) {
+        return {
+          type: 'pair', count: 2, fiveRank: 0, keyVal: sorted[1].val, cards: sorted,
+          displayName: `一對 ${sorted[0].label}`
+        };
+      }
+      if (len === 3 && sorted[0].rank === sorted[1].rank && sorted[1].rank === sorted[2].rank) {
+        return {
+          type: 'triple', count: 3, fiveRank: 0, keyVal: sorted[2].val, cards: sorted,
+          displayName: `三條 ${sorted[0].label}`
+        };
+      }
+      if (len === 5) {
+        const isFlush = sorted.every(c => c.suit === sorted[0].suit);
+        const straightInfo = evaluateStraight(sorted);
+        const counts = new Map();
+        for (const c of sorted) counts.set(c.rank, (counts.get(c.rank) || 0) + 1);
+        const entries = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+
+        if (isFlush && straightInfo) {
+          return {
+            type: 'straightflush', count: 5, fiveRank: FIVE_TYPE_RANK.straightflush,
+            keyVal: straightInfo.keyVal, cards: sorted, displayName: '同花順 🔥'
+          };
+        }
+        if (entries[0][1] === 4) {
+          const quadRank = entries[0][0];
+          return {
+            type: 'four', count: 5, fiveRank: FIVE_TYPE_RANK.four,
+            keyVal: quadRank * 4 + 3, cards: sorted, displayName: `金剛 (${RANKS[quadRank]}) 💥`
+          };
+        }
+        if (entries[0][1] === 3 && entries[1][1] === 2) {
+          const tripRank = entries[0][0];
+          return {
+            type: 'fullhouse', count: 5, fiveRank: FIVE_TYPE_RANK.fullhouse,
+            keyVal: tripRank * 4 + 3, cards: sorted, displayName: `夫佬 (${RANKS[tripRank]})`
+          };
+        }
+        if (isFlush) {
+          return {
+            type: 'flush', count: 5, fiveRank: FIVE_TYPE_RANK.flush,
+            keyVal: sorted[4].val, cards: sorted, displayName: `同花 (${sorted[0].suitSymbol})`
+          };
+        }
+        if (straightInfo) {
+          return {
+            type: 'straight', count: 5, fiveRank: FIVE_TYPE_RANK.straight,
+            keyVal: straightInfo.keyVal, cards: sorted, displayName: '蛇 (順子)'
+          };
+        }
+      }
+      return null;
+    }
+
+    function canBeat(candidate, tableHand, mustInclude3D = false) {
+      if (!candidate) return false;
+      if (mustInclude3D && !candidate.cards.some(c => c.rank === 0 && c.suit === 0)) return false;
+      if (!tableHand) return true;
+      if (candidate.count !== tableHand.count) return false;
+      if (candidate.count === 5 && candidate.fiveRank !== tableHand.fiveRank) {
+        return candidate.fiveRank > tableHand.fiveRank;
+      }
+      return candidate.keyVal > tableHand.keyVal;
+    }
+
+    /* =========================================================
+       7. COMBINATION GENERATOR (HINTS & SINGLE-PLAYER AI)
+       ========================================================= */
+    function generateAllValidHands(handCards, filterCount = null) {
+      const sorted = sortCards(handCards, 'rank');
+      const results = [];
+
+      if (!filterCount || filterCount === 1) {
+        for (const c of sorted) results.push(evaluateHand([c]));
+      }
+
+      const byRank = new Map();
+      for (const c of sorted) {
+        if (!byRank.has(c.rank)) byRank.set(c.rank, []);
+        byRank.get(c.rank).push(c);
+      }
+
+      const pairs = [];
+      for (const [, g] of byRank) {
+        for (let i = 0; i < g.length; i++) {
+          for (let j = i + 1; j < g.length; j++) {
+            const h = evaluateHand([g[i], g[j]]);
+            if (h) pairs.push(h);
+          }
+        }
+      }
+      if (!filterCount || filterCount === 2) results.push(...pairs);
+
+      const triples = [];
+      for (const [, g] of byRank) {
+        for (let i = 0; i < g.length; i++) {
+          for (let j = i + 1; j < g.length; j++) {
+            for (let k = j + 1; k < g.length; k++) {
+              const h = evaluateHand([g[i], g[j], g[k]]);
+              if (h) triples.push(h);
+            }
+          }
+        }
+      }
+      if (!filterCount || filterCount === 3) results.push(...triples);
+
+      if ((!filterCount || filterCount === 5) && sorted.length >= 5) {
+        const seen = new Set();
+        const addFive = (c5) => {
+          const h = evaluateHand(c5);
+          if (!h) return;
+          const key = h.cards.map(c => c.id).join(',');
+          if (!seen.has(key)) { seen.add(key); results.push(h); }
+        };
+
+        const patterns = [];
+        for (let s = 0; s <= 7; s++) patterns.push([s, s + 1, s + 2, s + 3, s + 4]);
+        patterns.push([0, 1, 2, 11, 12], [0, 1, 2, 3, 12]);
+
+        for (const pat of patterns) {
+          if (pat.every(r => byRank.has(r))) {
+            const [g0, g1, g2, g3, g4] = pat.map(r => byRank.get(r));
+            for (let s = 0; s < 4; s++) {
+              const sf = pat.map(r => byRank.get(r).find(c => c.suit === s)).filter(Boolean);
+              if (sf.length === 5) addFive(sf);
+            }
+            for (const topCard of g4) addFive([g0[0], g1[0], g2[0], g3[0], topCard]);
+          }
+        }
+
+        const bySuit = [[], [], [], []];
+        for (const c of sorted) bySuit[c.suit].push(c);
+        for (let s = 0; s < 4; s++) {
+          const g = bySuit[s];
+          if (g.length >= 5) {
+            for (let top = 4; top < g.length; top++) addFive([g[0], g[1], g[2], g[3], g[top]]);
+          }
+        }
+
+        for (const t of triples) {
+          const tRank = t.cards[0].rank;
+          for (const p of pairs) {
+            if (p.cards[0].rank !== tRank) { addFive([...t.cards, ...p.cards]); break; }
+          }
+        }
+
+        for (const [rank, g] of byRank) {
+          if (g.length === 4) {
+            const kicker = sorted.find(c => c.rank !== rank);
+            if (kicker) addFive([...g, kicker]);
+          }
+        }
+      }
+
+      return results.sort((a, b) => {
+        if (a.count !== b.count) return a.count - b.count;
+        if (a.fiveRank !== b.fiveRank) return a.fiveRank - b.fiveRank;
+        return a.keyVal - b.keyVal;
+      });
+    }
+
+    function findBeatingHands(handCards, tableHand, mustInclude3D) {
+      const filterCount = tableHand ? tableHand.count : null;
+      return generateAllValidHands(handCards, filterCount).filter(h => canBeat(h, tableHand, mustInclude3D));
+    }
+
+    function chooseAIMove(seatIdx) {
+      const hand = state.hands[seatIdx] || [];
+      const options = findBeatingHands(hand, state.tableHand, state.isFirstTurnOfGame);
+      if (options.length === 0) return null;
+
+      const nextCount = (state.hands[(seatIdx + 1) % 4] || []).length;
+      if (!state.tableHand) {
+        const fives = options.filter(o => o.count === 5);
+        if (fives.length > 0) return fives[0];
+        const multi = options.filter(o => o.count === 2 || o.count === 3);
+        if (multi.length > 0 && multi[0].cards[0].rank < 10) return multi[0];
+        const singles = options.filter(o => o.count === 1);
+        if (nextCount === 1 && singles.length > 0) return singles[singles.length - 1];
+        return options[0];
+      }
+
+      if (state.tableHand.count === 1 && nextCount === 1) return options[options.length - 1];
+
+      const minOther = Math.min(...state.hands.map((h, i) => i === seatIdx ? 99 : h.length));
+      const best = options[0];
+      if (minOther > 4 && best.count === 1 && best.cards[0].rank === 12 && hand.length > 5 && Math.random() < 0.45) {
+        return null;
+      }
+      return best;
+    }
+
+    function calculateRoundScores(winnerIdx, hands) {
+      const deltas = [0, 0, 0, 0];
+      let totalWon = 0;
+      for (let i = 0; i < 4; i++) {
+        if (i === winnerIdx) continue;
+        const count = (hands[i] || []).length;
+        const mult = count >= 13 ? 4 : count >= 10 ? 3 : count >= 8 ? 2 : 1;
+        const loss = count * mult;
+        deltas[i] = -loss;
+        totalWon += loss;
+      }
+      deltas[winnerIdx] = totalWon;
+      return deltas;
+    }
+
+    /* =========================================================
+       8. RENDERING FUNCTIONS
+       ========================================================= */
+    function createCardElement(card, isTableCard = false, isSelected = false) {
+      const el = document.createElement('div');
+      const colorClass = SUIT_IS_RED[card.suit] ? 'card-red' : 'card-black';
+      el.className = `playing-card ${isTableCard ? 'table-card' : 'hand-card'} ${colorClass} ${isSelected ? 'selected' : ''}`;
+      el.dataset.id = card.id;
+      el.innerHTML = `
+        <div class="card-corner">
+          <span class="card-rank">${card.label}</span>
+          <span class="card-suit-sm">${card.suitSymbol}</span>
+        </div>
+        <div class="card-center-suit">${card.suitSymbol}</div>
+        <div class="card-corner card-corner-bottom">
+          <span class="card-rank">${card.label}</span>
+          <span class="card-suit-sm">${card.suitSymbol}</span>
+        </div>
+      `;
+      if (!isTableCard) el.addEventListener('click', () => toggleCardSelection(card.id));
+      return el;
+    }
+
+    function getRelativeSeat(absSeat) {
+      return (absSeat - state.mySeatIndex + 4) % 4;
+    }
+
+    function renderSeats() {
+      dom.roundDisplay.textContent = `第 ${state.round} 局`;
+      if (state.mode === 'online' && state.roomCode) {
+        dom.topRoomBadge.classList.remove('hidden');
+        dom.topRoomCode.textContent = state.roomCode;
+        dom.topSyncBtn.classList.remove('hidden');
+        dom.btnHomeOrLeave.textContent = '🚪 離開房間';
+      } else {
+        dom.topRoomBadge.classList.add('hidden');
+        dom.topSyncBtn.classList.add('hidden');
+        dom.btnHomeOrLeave.textContent = '🏠 首頁';
+      }
+
+      for (let abs = 0; abs < 4; abs++) {
+        const rel = getRelativeSeat(abs);
+        const seat = state.seats[abs] || { name: DEFAULT_AI_NAMES[abs], avatar: DEFAULT_AI_AVATARS[abs], isAI: true };
+        const seatEl = document.getElementById(`seat-${rel}`);
+        if (!seatEl) continue;
+
+        document.getElementById(`avatar-${rel}`).textContent = seat.avatar || '😎';
+        document.getElementById(`name-${rel}`).textContent = seat.name;
+        document.getElementById(`cardsCount-${rel}`).textContent = (state.hands[abs] || []).length;
+        document.getElementById(`score-${rel}`).textContent = state.scores[abs] || 0;
+
+        const badgeEl = document.getElementById(`badge-${rel}`);
+        if (abs === state.mySeatIndex) {
+          badgeEl.textContent = state.mode === 'online' && seat.uid === state.hostId ? '我 · 房主' : '我';
+          badgeEl.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-600/90 text-white font-bold';
+        } else if (seat.isAI) {
+          badgeEl.textContent = 'AI';
+          badgeEl.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/90 text-slate-200 font-semibold';
+        } else {
+          badgeEl.textContent = seat.uid === state.hostId ? '房主' : '真人';
+          badgeEl.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/85 text-slate-950 font-bold';
+        }
+
+        seatEl.classList.toggle('active-turn-ring', state.status === 'playing' && state.currentPlayer === abs);
+
+        const bubbleEl = document.getElementById(`bubble-${rel}`);
+        const b = state.bubbles[abs];
+        if (b && b.text) {
+          bubbleEl.textContent = b.text;
+          bubbleEl.classList.remove('hidden-bubble');
+          const posCls = rel === 2 ? '-bottom-7 left-1/2 -translate-x-1/2' : rel === 0 ? '-top-7 left-4' : '-top-7 left-1/2 -translate-x-1/2';
+          bubbleEl.className = b.style === 'pass'
+            ? `action-bubble absolute whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold shadow-lg border bg-rose-900/95 text-rose-100 border-rose-400/60 ${posCls}`
+            : `action-bubble absolute whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold shadow-lg border bg-amber-400 text-slate-950 border-amber-200 ${posCls}`;
+        } else {
+          bubbleEl.classList.add('hidden-bubble');
+        }
+      }
+    }
+
+    function renderTable() {
+      dom.tableCardsContainer.innerHTML = '';
+      dom.tableHandLabel.innerHTML = '';
+
+      if (state.status !== 'playing' && state.status !== 'finished') {
+        dom.tableStatusText.textContent = '準備開局...';
+        dom.tableCardsContainer.innerHTML = `<div class="text-emerald-200/40 text-xs sm:text-sm font-medium border border-dashed border-emerald-300/20 rounded-xl px-5 py-4">桌面暫無出牌</div>`;
+        return;
+      }
+
+      const curSeat = state.seats[state.currentPlayer];
+      if (state.status === 'finished') {
+        const wSeat = state.seats[state.winnerIdx];
+        dom.tableStatusText.textContent = `🏆 ${wSeat ? wSeat.name : '玩家'} 勝出本局！`;
+      } else if (net.pendingMove) {
+        dom.tableStatusText.textContent = '🔄 正在同步你的出牌...';
+      } else if (state.currentPlayer === state.mySeatIndex) {
+        dom.tableStatusText.textContent = state.isFirstTurnOfGame
+          ? '👉 輪到你先出！（必須包含 ♦3）'
+          : state.tableHand ? '👉 輪到你出牌！' : '👉 輪到你自由出牌！';
+      } else {
+        dom.tableStatusText.textContent = `等待 ${curSeat ? curSeat.name : '對手'} 思考中...`;
+      }
+
+      if (!state.tableHand || !Array.isArray(state.tableHand.cards) || state.tableHand.cards.length === 0) {
+        dom.tableCardsContainer.innerHTML = `<div class="text-emerald-200/45 text-xs sm:text-sm font-medium border border-dashed border-emerald-300/25 rounded-xl px-5 py-4">自由出牌階段</div>`;
+        return;
+      }
+
+      const cards = state.tableHand.cards;
+      const vw = window.innerWidth || 375;
+      const availW = Math.max(140, (dom.tableCardsContainer.clientWidth || (vw - 190)) - 6);
+      const gap = vw < 640 ? 5 : 8;
+      const baseCardW = Math.min(68, Math.max(48, vw * 0.085));
+      const neededSingleRowW = cards.length * baseCardW + Math.max(0, cards.length - 1) * gap;
+
+      let rows = [cards];
+      let customCardW = null;
+      if (cards.length === 5 && neededSingleRowW > availW) {
+        if (availW >= 236) {
+          customCardW = Math.floor((availW - 16) / 5);
+        } else {
+          rows = [cards.slice(0, 3), cards.slice(3)];
+          const maxThreeW = Math.floor((availW - 2 * gap) / 3);
+          if (maxThreeW < baseCardW) customCardW = Math.max(40, maxThreeW);
+        }
+      } else if (neededSingleRowW > availW && cards.length > 1) {
+        customCardW = Math.max(40, Math.floor((availW - (cards.length - 1) * 4) / cards.length));
+      }
+
+      let dealIdx = 0;
+      for (const rowCards of rows) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'table-cards-row';
+        rowEl.style.gap = `${customCardW && rows.length === 1 ? 4 : gap}px`;
+        for (const card of rowCards) {
+          const cardEl = createCardElement(card, true, false);
+          cardEl.style.animationDelay = `${dealIdx * 35}ms`;
+          if (customCardW) {
+            cardEl.style.width = `${customCardW}px`;
+            cardEl.style.height = `${Math.round(customCardW * 1.4)}px`;
+          }
+          rowEl.appendChild(cardEl);
+          dealIdx++;
+        }
+        dom.tableCardsContainer.appendChild(rowEl);
+      }
+
+      const ownerName = state.lastPlayedBy >= 0 && state.seats[state.lastPlayedBy] ? state.seats[state.lastPlayedBy].name : '';
+      dom.tableHandLabel.innerHTML = `
+        <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-400/40">
+          ${ownerName ? ownerName + '：' : ''}${state.tableHand.displayName || ''}
+        </span>
+      `;
+    }
+
+    function renderMyHand() {
+      dom.myHandContainer.innerHTML = '';
+      const sorted = sortCards(state.hands[state.mySeatIndex] || [], state.sortBy);
+
+      const validIds = new Set(sorted.map(c => c.id));
+      for (const id of [...state.selectedIds]) {
+        if (!validIds.has(id)) state.selectedIds.delete(id);
+      }
+
+      if (sorted.length === 0) {
+        dom.myHandContainer.classList.remove('two-row-hand');
+        updateSelectionUI();
+        return;
+      }
+
+      const vw = window.innerWidth || 375;
+      const wrapperWidth = (dom.myHandWrapper && dom.myHandWrapper.clientWidth) ? dom.myHandWrapper.clientWidth : vw;
+      const availW = Math.max(260, wrapperWidth - 12);
+      const estSingleCardW = Math.min(84, Math.max(54, vw * 0.115));
+      const estSingleStep = sorted.length > 1 ? (availW - estSingleCardW) / (sorted.length - 1) : estSingleCardW;
+      const useTwoRows = sorted.length >= 8 && estSingleStep < 36;
+
+      dom.myHandContainer.classList.toggle('two-row-hand', useTwoRows);
+      const rows = useTwoRows
+        ? [sorted.slice(0, Math.ceil(sorted.length / 2)), sorted.slice(Math.ceil(sorted.length / 2))]
+        : [sorted];
+
+      const rowEls = [];
+      for (const rowCards of rows) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'hand-row';
+        for (const card of rowCards) {
+          rowEl.appendChild(createCardElement(card, false, state.selectedIds.has(card.id)));
+        }
+        dom.myHandContainer.appendChild(rowEl);
+        rowEls.push(rowEl);
+      }
+
+      const sampleCard = dom.myHandContainer.querySelector('.playing-card.hand-card');
+      const measuredW = sampleCard ? sampleCard.getBoundingClientRect().width : 0;
+      const cardW = measuredW > 0
+        ? measuredW
+        : (useTwoRows ? Math.min(60, Math.max(46, vw * 0.13)) : estSingleCardW);
+
+      for (const rowEl of rowEls) {
+        const cardsInRow = rowEl.querySelectorAll('.playing-card.hand-card');
+        const count = cardsInRow.length;
+        if (count <= 1) continue;
+        const maxStep = (availW - cardW) / (count - 1);
+        const idealStep = (useTwoRows || count <= 6) ? (cardW + 4) : (cardW - 10);
+        const marginLeft = Math.floor(Math.min(idealStep, maxStep) - cardW);
+        cardsInRow.forEach((el, idx) => { el.style.marginLeft = idx === 0 ? '0px' : `${marginLeft}px`; });
+      }
+
+      updateSelectionUI();
+    }
+
+    function syncHandSelectionClasses() {
+      dom.myHandContainer.querySelectorAll('.playing-card.hand-card').forEach((el) => {
+        el.classList.toggle('selected', state.selectedIds.has(el.dataset.id));
+      });
+      updateSelectionUI();
+    }
+
+    function updateSelectionUI() {
+      const myTurn = state.status === 'playing' && state.currentPlayer === state.mySeatIndex && !state.isSubmitting && !net.pendingMove;
+      const myHand = state.hands[state.mySeatIndex] || [];
+      const selectedCards = myHand.filter(c => state.selectedIds.has(c.id));
+
+      dom.btnSort.textContent = state.sortBy === 'rank' ? '⇅ 按點數' : '⇅ 按花色';
+      dom.btnClear.disabled = selectedCards.length === 0;
+      dom.btnHint.disabled = !myTurn;
+      dom.btnPass.disabled = !myTurn || !state.tableHand || state.isFirstTurnOfGame;
+
+      if (selectedCards.length === 0) {
+        dom.btnPlay.disabled = true;
+        dom.selectionPreview.textContent = net.pendingMove
+          ? '🔄 正在同步你的出牌，請稍候...'
+          : myTurn
+            ? (state.isFirstTurnOfGame ? '請選擇包含 ♦3 的牌型' : state.tableHand ? '選擇更大的牌型或按 PASS' : '請選擇任意合法牌型出牌')
+            : '等待其他玩家出牌...';
+        dom.selectionPreview.className = 'text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-black/35 border border-white/10 text-emerald-100';
+        return;
+      }
+
+      const evaluated = evaluateHand(selectedCards);
+      if (!evaluated) {
+        dom.btnPlay.disabled = true;
+        dom.selectionPreview.textContent = `已選 ${selectedCards.length} 張 — 不是合法牌型 ❌`;
+        dom.selectionPreview.className = 'text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-rose-950/75 border border-rose-400/50 text-rose-200';
+        return;
+      }
+
+      const playable = canBeat(evaluated, state.tableHand, state.isFirstTurnOfGame);
+      dom.btnPlay.disabled = !myTurn || !playable;
+
+      if (playable) {
+        dom.selectionPreview.textContent = `${evaluated.displayName} — 可以出牌 ✅`;
+        dom.selectionPreview.className = 'text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-emerald-950/85 border border-emerald-400/60 text-emerald-200';
+      } else {
+        const reason = state.isFirstTurnOfGame && !evaluated.cards.some(c => c.rank === 0 && c.suit === 0)
+          ? '首手必須包含 ♦3'
+          : '無法壓過桌上牌型';
+        dom.selectionPreview.textContent = `${evaluated.displayName} — ${reason} ❌`;
+        dom.selectionPreview.className = 'text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-amber-950/80 border border-amber-400/50 text-amber-200';
+      }
+    }
+
+    function renderAll() {
+      renderSeats();
+      renderTable();
+      renderMyHand();
+    }
+
+    function renderLobbyUI() {
+      dom.lobbyRoomCode.textContent = state.roomCode || '------';
+      dom.lobbySeatsGrid.innerHTML = '';
+
+      let humanCount = 0;
+      for (let i = 0; i < 4; i++) {
+        const s = state.seats[i] || { uid: null, name: DEFAULT_AI_NAMES[i], avatar: DEFAULT_AI_AVATARS[i], isAI: true };
+        const isHuman = !s.isAI && s.uid;
+        if (isHuman) humanCount++;
+        const card = document.createElement('div');
+        card.className = isHuman
+          ? 'p-3 rounded-2xl bg-emerald-900/60 border border-amber-400/45 flex items-center gap-2.5'
+          : 'p-3 rounded-2xl bg-black/30 border border-dashed border-white/15 flex items-center gap-2.5 opacity-80';
+        card.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-black/40 flex items-center justify-center text-xl">${s.avatar || '🤖'}</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs sm:text-sm font-bold text-white truncate">${s.name}</div>
+            <div class="text-[11px] ${isHuman ? 'text-amber-300' : 'text-emerald-200/60'} font-semibold">
+              ${isHuman ? (s.uid === state.hostId ? '👑 房主 (真人)' : '👤 已加入 (真人)') : '🤖 開局自動補電腦'}
+            </div>
+          </div>
+        `;
+        dom.lobbySeatsGrid.appendChild(card);
+      }
+
+      if (isHost()) {
+        dom.btnHostStart.classList.remove('hidden');
+        dom.lobbyStatusHint.textContent = `目前 ${humanCount}/4 位真人已就緒，隨時可開局（空位自動補電腦）`;
+      } else {
+        dom.btnHostStart.classList.add('hidden');
+        dom.lobbyStatusHint.textContent = `已加入房間 (${humanCount}/4 真人)，等待房主開始對局...`;
+      }
+      updateLobbyBridgeBadge();
+    }
+
+    function showResultModal() {
+      const winner = state.seats[state.winnerIdx];
+      dom.resultTitle.textContent = state.winnerIdx === state.mySeatIndex ? '🎉 恭喜你勝出本局！' : `🏆 ${winner ? winner.name : '玩家'} 勝出本局`;
+      dom.resultSubtitle.textContent = `第 ${state.round} 局結算完畢`;
+      dom.resultTableBody.innerHTML = '';
+
+      for (let i = 0; i < 4; i++) {
+        const s = state.seats[i] || { name: DEFAULT_AI_NAMES[i], avatar: DEFAULT_AI_AVATARS[i] };
+        const rem = (state.hands[i] || []).length;
+        const delta = state.roundDeltas[i] || 0;
+        let multTag = '';
+        if (i !== state.winnerIdx) {
+          if (rem >= 13) multTag = ' <span class="text-rose-400 font-bold">(全炒×4)</span>';
+          else if (rem >= 10) multTag = ' <span class="text-rose-300 font-bold">(三炒×3)</span>';
+          else if (rem >= 8) multTag = ' <span class="text-amber-300 font-bold">(雙炒×2)</span>';
+        }
+        const tr = document.createElement('tr');
+        tr.className = i === state.winnerIdx ? 'bg-amber-400/15' : '';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-bold text-white">${s.avatar || '😎'} ${s.name}${i === state.mySeatIndex ? ' (我)' : ''}</td>
+          <td class="py-2.5 px-2 text-center text-emerald-100">${rem} 張${multTag}</td>
+          <td class="py-2.5 px-2 text-center font-extrabold ${delta > 0 ? 'text-emerald-400' : delta < 0 ? 'text-rose-400' : 'text-slate-300'}">${delta > 0 ? '+' + delta : delta}</td>
+          <td class="py-2.5 px-3 text-right font-black text-amber-300">${state.scores[i] || 0}</td>
+        `;
+        dom.resultTableBody.appendChild(tr);
+      }
+
+      if (state.mode === 'online' && !isHost()) {
+        dom.btnNextRound.disabled = true;
+        dom.btnNextRound.textContent = '等待房主開新一局...';
+      } else {
+        dom.btnNextRound.disabled = false;
+        dom.btnNextRound.textContent = '▶ 再來一局';
+      }
+      dom.resultModal.classList.remove('hidden');
+    }
+
+    /* =========================================================
+       9. SINGLE-PLAYER ENGINE & COMMON ACTIONS
+       ========================================================= */
+    function clearAITimer() {
+      if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
+      state.aiScheduledAt = 0;
+    }
+
+    function toggleCardSelection(cardId) {
+      sound.click();
+      if (state.selectedIds.has(cardId)) state.selectedIds.delete(cardId);
+      else state.selectedIds.add(cardId);
+      state.hintCache = [];
+      state.hintIndex = 0;
+      syncHandSelectionClasses();
+    }
+
+    function applyHint() {
+      if (state.status !== 'playing' || state.currentPlayer !== state.mySeatIndex || net.pendingMove) return;
+      if (state.hintCache.length === 0) {
+        state.hintCache = findBeatingHands(state.hands[state.mySeatIndex], state.tableHand, state.isFirstTurnOfGame);
+        state.hintIndex = 0;
+      }
+      if (state.hintCache.length === 0) {
+        sound.error();
+        showToast('沒有能壓過桌面的牌，請按 PASS！');
+        return;
+      }
+      const chosen = state.hintCache[state.hintIndex % state.hintCache.length];
+      state.hintIndex++;
+      state.selectedIds = new Set(chosen.cards.map(c => c.id));
+      sound.click();
+      syncHandSelectionClasses();
+    }
+
+    function dealNewRoundState() {
+      const deck = shuffleDeck(createDeck());
+      const hands = [[], [], [], []];
+      let starter = 0;
+      for (let i = 0; i < 52; i++) {
+        const seat = i % 4;
+        const card = deck[i];
+        hands[seat].push(card);
+        if (card.rank === 0 && card.suit === 0) starter = seat;
+      }
+      for (let i = 0; i < 4; i++) hands[i] = sortCards(hands[i], 'rank');
+      return {
+        hands,
+        currentPlayer: starter,
+        lastPlayedBy: -1,
+        tableHand: null,
+        isFirstTurnOfGame: true,
+        winnerIdx: -1,
+        roundDeltas: [0, 0, 0, 0],
+        bubbles: createEmptyBubbles()
+      };
+    }
+
+    function startSinglePlayerGame(isNextRound = false) {
+      stopRoomPolling();
+      clearAITimer();
+      state.mode = 'single';
+      state.roomCode = null;
+      state.hostId = null;
+      state.mySeatIndex = 0;
+      state.status = 'playing';
+      state.selectedIds.clear();
+      state.hintCache = [];
+
+      if (!isNextRound) {
+        state.round = 1;
+        state.scores = [0, 0, 0, 0];
+        state.seats = [
+          { uid: 'me', name: getMyNickname(), avatar: HUMAN_AVATARS[0], isAI: false },
+          { uid: null, name: DEFAULT_AI_NAMES[1], avatar: DEFAULT_AI_AVATARS[1], isAI: true },
+          { uid: null, name: DEFAULT_AI_NAMES[2], avatar: DEFAULT_AI_AVATARS[2], isAI: true },
+          { uid: null, name: DEFAULT_AI_NAMES[3], avatar: DEFAULT_AI_AVATARS[3], isAI: true }
+        ];
+      } else {
+        state.round++;
+      }
+
+      Object.assign(state, dealNewRoundState());
+      dom.welcomeModal.classList.add('hidden');
+      dom.lobbyModal.classList.add('hidden');
+      dom.resultModal.classList.add('hidden');
+
+      sound.play();
+      renderAll();
+      scheduleAIIfNeeded();
+    }
+
+    function computeTurnTransitionFrom(src, seatIdx, playedHand) {
+      let safeMove = playedHand;
+      if (!safeMove && (!src.tableHand || src.isFirstTurnOfGame)) {
+        const hand = sortCards(src.hands[seatIdx] || [], 'rank');
+        if (hand.length > 0) {
+          const fallback = src.isFirstTurnOfGame ? (hand.find(c => c.rank === 0 && c.suit === 0) || hand[0]) : hand[0];
+          safeMove = evaluateHand([fallback]);
+        }
+      }
+
+      const nextHands = src.hands.map(h => [...h]);
+      const nextBubbles = src.bubbles.map(b => ({ ...b }));
+      let nextTableHand = src.tableHand;
+      let nextLastPlayedBy = src.lastPlayedBy;
+      let nextIsFirst = src.isFirstTurnOfGame;
+      let nextStatus = 'playing';
+      let nextWinner = -1;
+      let nextScores = [...src.scores];
+      let nextDeltas = [0, 0, 0, 0];
+      const nextPlayer = (seatIdx + 1) % 4;
+      let actionType = 'pass';
+
+      if (safeMove) {
+        const playedIds = new Set(safeMove.cards.map(c => c.id));
+        nextHands[seatIdx] = nextHands[seatIdx].filter(c => !playedIds.has(c.id));
+        nextTableHand = safeMove;
+        nextLastPlayedBy = seatIdx;
+        nextIsFirst = false;
+        actionType = safeMove.count === 5 ? 'bigplay' : 'play';
+
+        for (let i = 0; i < 4; i++) nextBubbles[i] = { text: '', style: 'neutral' };
+        nextBubbles[seatIdx] = { text: safeMove.displayName, style: 'play' };
+
+        if (nextHands[seatIdx].length === 0) {
+          nextStatus = 'finished';
+          nextWinner = seatIdx;
+          nextDeltas = calculateRoundScores(seatIdx, nextHands);
+          nextScores = nextScores.map((s, i) => s + nextDeltas[i]);
+          actionType = 'win';
+        }
+      } else {
+        nextBubbles[seatIdx] = { text: 'PASS', style: 'pass' };
+        if (nextPlayer === nextLastPlayedBy) {
+          nextTableHand = null;
+          for (let i = 0; i < 4; i++) nextBubbles[i] = { text: '', style: 'neutral' };
+        }
+      }
+
+      return {
+        status: nextStatus,
+        hands: nextHands,
+        scores: nextScores,
+        currentPlayer: nextPlayer,
+        lastPlayedBy: nextLastPlayedBy,
+        tableHand: nextTableHand,
+        isFirstTurnOfGame: nextIsFirst,
+        winnerIdx: nextWinner,
+        roundDeltas: nextDeltas,
+        bubbles: nextBubbles,
+        lastAction: { seq: (src.lastAction ? src.lastAction.seq : state.lastSeenSeq || 0) + 1, type: actionType, by: seatIdx }
+      };
+    }
+
+    function playActionSound(type) {
+      try {
+        if (type === 'win') sound.win();
+        else if (type === 'bigplay') sound.bigPlay();
+        else if (type === 'play') sound.play();
+        else if (type === 'pass') sound.pass();
+      } catch (e) {}
+    }
+
+    function executeMove(seatIdx, playedHand) {
+      if (state.mode === 'single') {
+        const t = computeTurnTransitionFrom(state, seatIdx, playedHand);
+        Object.assign(state, {
+          status: t.status, hands: t.hands, scores: t.scores,
+          currentPlayer: t.currentPlayer, lastPlayedBy: t.lastPlayedBy,
+          tableHand: t.tableHand, isFirstTurnOfGame: t.isFirstTurnOfGame,
+          winnerIdx: t.winnerIdx, roundDeltas: t.roundDeltas,
+          bubbles: t.bubbles, lastSeenSeq: t.lastAction.seq
+        });
+        if (seatIdx === state.mySeatIndex) {
+          state.selectedIds.clear();
+          state.hintCache = [];
+        }
+        playActionSound(t.lastAction.type);
+        renderAll();
+        if (state.status === 'finished') setTimeout(showResultModal, 600);
+        else scheduleAIIfNeeded();
+        return;
+      }
+
+      // Online mode (Server-authoritative via Netlify Functions)
+      if (seatIdx === state.mySeatIndex) {
+        state.selectedIds.clear();
+        state.hintCache = [];
+        syncHandSelectionClasses();
+      }
+      submitOnlineMove(playedHand);
+    }
+
+    function scheduleAIIfNeeded(customDelayMs = null) {
+      clearAITimer();
+      if (state.mode !== 'single' || state.status !== 'playing') return;
+      const curSeat = state.seats[state.currentPlayer];
+      if (!curSeat || !curSeat.isAI) return;
+
+      const delay = typeof customDelayMs === 'number' ? customDelayMs : state.aiDelayMs;
+      state.aiScheduledAt = Date.now();
+      state.aiTimer = setTimeout(() => {
+        state.aiTimer = null;
+        state.aiScheduledAt = 0;
+        if (state.mode !== 'single' || state.status !== 'playing') return;
+        const active = state.seats[state.currentPlayer];
+        if (!active || !active.isAI) return;
+        try {
+          const move = chooseAIMove(state.currentPlayer);
+          executeMove(state.currentPlayer, move);
+        } catch (err) {
+          console.warn('AI move fallback:', err);
+          executeMove(state.currentPlayer, null);
+        }
+      }, delay);
+    }
+
+    function startAIWatchdog() {
+      if (state.aiWatchdogTimer) return;
+      state.aiWatchdogTimer = setInterval(() => {
+        if (state.mode !== 'single' || state.status !== 'playing') return;
+        const curSeat = state.seats[state.currentPlayer];
+        if (!curSeat || !curSeat.isAI) return;
+        const maxWait = Math.max(4000, state.aiDelayMs * 3);
+        if (!state.aiTimer || (state.aiScheduledAt > 0 && Date.now() - state.aiScheduledAt > maxWait)) {
+          scheduleAIIfNeeded(250);
+        }
+      }, 2500);
+    }
+
+    /* =========================================================
+       10. ROOM UNPACKING & NETLIFY HTTPS API ENGINE
+       ========================================================= */
+    function unpackRoom(raw) {
+      if (!raw || typeof raw !== 'object' || !raw.c) return null;
+      const seats = (Array.isArray(raw.se) && raw.se.length === 4 ? raw.se : []).map((s, i) => ({
+        uid: s[0] || null,
+        name: s[1] || DEFAULT_AI_NAMES[i],
+        avatar: s[2] || DEFAULT_AI_AVATARS[i],
+        isAI: Boolean(s[3])
+      }));
+      const hands = (Array.isArray(raw.hd) && raw.hd.length === 4 ? raw.hd : [[], [], [], []]).map(
+        arr => (arr || []).map(cardFromVal)
+      );
+      const bubbles = (Array.isArray(raw.bu) && raw.bu.length === 4 ? raw.bu : []).map(b => ({
+        text: b[0] || '',
+        style: b[1] === 2 ? 'pass' : b[1] === 1 ? 'play' : 'neutral'
+      }));
+      const tableHand = Array.isArray(raw.th) && raw.th.length > 0 ? evaluateHand(raw.th.map(cardFromVal)) : null;
+
+      return {
+        roomCode: raw.c,
+        hostId: raw.h,
+        status: raw.st || 'waiting',
+        round: raw.rd || 1,
+        rev: raw.rv || 1,
+        aiDelayMs: raw.ad || 950,
+        seats: seats.length === 4 ? seats : createDefaultSeats(),
+        scores: Array.isArray(raw.sc) && raw.sc.length === 4 ? raw.sc : [0, 0, 0, 0],
+        hands,
+        bubbles: bubbles.length === 4 ? bubbles : createEmptyBubbles(),
+        tableHand,
+        currentPlayer: typeof raw.cp === 'number' ? raw.cp : 0,
+        lastPlayedBy: typeof raw.lp === 'number' ? raw.lp : -1,
+        isFirstTurnOfGame: Boolean(raw.ft),
+        winnerIdx: typeof raw.wi === 'number' ? raw.wi : -1,
+        roundDeltas: Array.isArray(raw.dl) && raw.dl.length === 4 ? raw.dl : [0, 0, 0, 0],
+        lastAction: raw.la || { seq: 0, type: 'created' },
+        createdAt: raw.ct || raw.ts || Date.now(),
+        updatedAt: raw.ts || Date.now()
+      };
+    }
+
+    async function apiGet(params = {}, timeoutMs = 6500) {
+      const qs = new URLSearchParams();
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+      }
+      qs.set('_t', String(Date.now()));
+      const url = `${API_ROOMS_URL}?${qs.toString()}`;
+      const res = await withTimeout(
+        fetch(url, { method: 'GET', cache: 'no-store' }),
+        timeoutMs,
+        '連線逾時'
+      );
+      const data = await res.json().catch(() => null);
+      if (!data) throw new Error(`HTTP ${res.status}`);
+      return data;
+    }
+
+    async function apiPost(payload, timeoutMs = 7500, keepalive = false) {
+      const res = await withTimeout(
+        fetch(API_ROOMS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          cache: 'no-store',
+          keepalive: Boolean(keepalive)
+        }),
+        timeoutMs,
+        '伺服器回應逾時'
+      );
+      const data = await res.json().catch(() => null);
+      if (!data) throw new Error(`HTTP ${res.status}`);
+      return data;
+    }
+
+    function renderOpenRoomsList() {
+      const list = Array.isArray(net.openRooms) ? net.openRooms : [];
+      dom.openRoomsList.innerHTML = '';
+      if (list.length === 0) {
+        dom.openRoomsList.innerHTML = `<div class="text-center text-xs text-emerald-200/50 py-3 rounded-xl bg-black/25 border border-white/5">暫無公開房間，可點擊上方建立新房間</div>`;
+        return;
+      }
+      for (const r of list) {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-black/35 border border-white/10 hover:border-amber-400/40 transition';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-black text-amber-300 text-xs">${r.roomCode}</span>
+              <span class="text-xs text-white font-semibold truncate">${r.hostName}</span>
+            </div>
+            <div class="text-[11px] text-emerald-200/70">
+              ${r.humanCount}/4 真人 · ${r.status === 'waiting' ? '等待開局' : '進行中(可補位)'}
+            </div>
+          </div>
+          <button type="button" class="join-list-btn px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">加入</button>
+        `;
+        row.querySelector('.join-list-btn').addEventListener('click', () => joinRoomByCode(r.roomCode));
+        dom.openRoomsList.appendChild(row);
+      }
+    }
+
+    async function refreshOpenRooms(silent = true) {
+      if (!net.ready && silent) return;
+      try {
+        const res = await apiGet({}, 6000);
+        if (res && res.ok) {
+          net.openRooms = Array.isArray(res.rooms) ? res.rooms : [];
+          renderOpenRoomsList();
+        }
+      } catch (e) {}
+    }
+
+    function startLobbyAutoRefresh() {
+      if (net.lobbyRefreshTimer) return;
+      net.lobbyRefreshTimer = setInterval(() => {
+        if (document.hidden) return;
+        if (state.mode === 'online' && state.roomCode) return;
+        if (dom.welcomeModal.classList.contains('hidden')) return;
+        if (dom.panelOnline.classList.contains('hidden')) return;
+        refreshOpenRooms(true);
+      }, 8000);
+    }
+
+    function applyRoomToState(r, forceApply = false) {
+      if (!r) return;
+
+      if (r.status === 'closed') {
+        showToast('房主已關閉房間');
+        leaveRoom(false);
+        return;
+      }
+
+      const incomingRev = typeof r.rev === 'number' ? r.rev : 0;
+      if (!forceApply && incomingRev > 0 && incomingRev <= (state.lastSeenRev || 0)) return;
+      if (incomingRev > 0) state.lastSeenRev = incomingRev;
+      state.lastStateReceivedAt = Date.now();
+
+      const prevRound = state.round;
+      const prevStatus = state.status;
+
+      state.hostId = r.hostId;
+      state.status = r.status || 'waiting';
+      state.round = r.round || 1;
+      state.aiDelayMs = r.aiDelayMs || 950;
+      state.seats = (r.seats || createDefaultSeats()).map(s => ({ ...s }));
+      state.scores = [...(r.scores || [0, 0, 0, 0])];
+      state.hands = (r.hands || [[], [], [], []]).map(h => [...h]);
+      state.bubbles = (r.bubbles || createEmptyBubbles()).map(b => ({ ...b }));
+      state.tableHand = r.tableHand ? { ...r.tableHand, cards: [...r.tableHand.cards] } : null;
+      state.currentPlayer = typeof r.currentPlayer === 'number' ? r.currentPlayer : 0;
+      state.lastPlayedBy = typeof r.lastPlayedBy === 'number' ? r.lastPlayedBy : -1;
+      state.isFirstTurnOfGame = Boolean(r.isFirstTurnOfGame);
+      state.winnerIdx = typeof r.winnerIdx === 'number' ? r.winnerIdx : -1;
+      state.roundDeltas = [...(r.roundDeltas || [0, 0, 0, 0])];
+
+      const myIdx = state.seats.findIndex(s => s && s.uid === net.playerId);
+      if (myIdx !== -1) state.mySeatIndex = myIdx;
+
+      if (state.round !== prevRound || (prevStatus !== 'playing' && state.status === 'playing')) {
+        state.selectedIds.clear();
+        state.hintCache = [];
+      }
+
+      if (state.mode === 'online' && !net.pendingMove) {
+        updateTopConnIndicator('ok');
+      }
+
+      if (r.lastAction && typeof r.lastAction.seq === 'number' && r.lastAction.seq > state.lastSeenSeq) {
+        state.lastSeenSeq = r.lastAction.seq;
+        playActionSound(r.lastAction.type);
+      }
+
+      if (state.status === 'waiting') {
+        dom.resultModal.classList.add('hidden');
+        dom.lobbyModal.classList.remove('hidden');
+        renderLobbyUI();
+        renderSeats();
+      } else if (state.status === 'playing') {
+        dom.lobbyModal.classList.add('hidden');
+        dom.resultModal.classList.add('hidden');
+        renderAll();
+      } else if (state.status === 'finished') {
+        dom.lobbyModal.classList.add('hidden');
+        renderAll();
+        showResultModal();
+      }
+    }
+
+    function stopRoomPolling() {
+      if (net.pollTimer) {
+        clearTimeout(net.pollTimer);
+        net.pollTimer = null;
+      }
+      net.pollInFlight = false;
+      net.consecutivePollErrors = 0;
+    }
+
+    function getNextPollIntervalMs() {
+      if (state.status === 'playing') {
+        const curSeat = state.seats[state.currentPlayer];
+        if (curSeat && curSeat.isAI) return Math.max(550, Math.min(1100, state.aiDelayMs || 950));
+        if (state.currentPlayer === state.mySeatIndex) return 2500;
+        return 1200;
+      }
+      return 2000;
+    }
+
+    function scheduleNextPoll(delayOverrideMs = null) {
+      if (net.pollTimer) {
+        clearTimeout(net.pollTimer);
+        net.pollTimer = null;
+      }
+      if (state.mode !== 'online' || !state.roomCode || document.hidden) return;
+      const delay = typeof delayOverrideMs === 'number' ? delayOverrideMs : getNextPollIntervalMs();
+      net.pollTimer = setTimeout(() => {
+        net.pollTimer = null;
+        pollRoomNow(false);
+      }, delay);
+    }
+
+    async function pollRoomNow(force = false) {
+      if (state.mode !== 'online' || !state.roomCode) return;
+      if (net.pollInFlight) {
+        if (force) scheduleNextPoll(350);
+        return;
+      }
+      net.pollInFlight = true;
+      const roomCode = state.roomCode;
+      if (force) updateTopConnIndicator('syncing');
+
+      try {
+        const curSeat = state.seats[state.currentPlayer];
+        const waitingOnAI = state.status === 'playing' && curSeat && curSeat.isAI;
+        const res = await apiGet({
+          code: roomCode,
+          pid: net.playerId,
+          rev: (force || waitingOnAI) ? 0 : (state.lastSeenRev || 0)
+        }, 6500);
+
+        if (state.mode !== 'online' || state.roomCode !== roomCode) return;
+        net.consecutivePollErrors = 0;
+
+        if (res && res.ok) {
+          if (!net.pendingMove) updateTopConnIndicator('ok');
+          if (res.room) {
+            const unpacked = unpackRoom(res.room);
+            if (unpacked) applyRoomToState(unpacked, force);
+          }
+        } else if (res && res.notFound) {
+          showToast(res.error || '房間已關閉');
+          leaveRoom(false);
+          return;
+        }
+      } catch (err) {
+        net.consecutivePollErrors++;
+        if (net.consecutivePollErrors >= 2) updateTopConnIndicator('reconnecting');
+      } finally {
+        net.pollInFlight = false;
+        if (state.mode === 'online' && state.roomCode === roomCode && !document.hidden) {
+          const backoff = net.consecutivePollErrors > 0 ? Math.min(5000, 1500 * net.consecutivePollErrors) : null;
+          scheduleNextPoll(backoff);
+        }
+      }
+    }
+
+    async function initNetwork() {
+      if (net.initializing) return;
+      net.initializing = true;
+      setNetStatus('正在連接 Netlify 雲端伺服器...', 'bg-amber-400 animate-pulse', false);
+      setMultiplayerFeedback('');
+
+      try {
+        if (window.location.protocol === 'file:') {
+          throw new Error('FILE_PROTOCOL');
+        }
+        const res = await apiGet({}, 6500);
+        if (!res || !res.ok) throw new Error('API_UNAVAILABLE');
+        net.openRooms = Array.isArray(res.rooms) ? res.rooms : [];
+        renderOpenRoomsList();
+        setNetStatus('Netlify 雲端連線就緒（HTTPS 443 · 跨裝置即時對戰）', 'bg-emerald-400', true);
+        startLobbyAutoRefresh();
+      } catch (e) {
+        net.openRooms = [];
+        renderOpenRoomsList();
+        if (e && e.message === 'FILE_PROTOCOL') {
+          setNetStatus('目前為本機檔案預覽，請部署至 Netlify 啟用多人連線', 'bg-rose-400', false);
+          setMultiplayerFeedback('多人模式需要透過 Netlify 網址開啟（單人離線練習仍可直接使用）', 'error');
+        } else {
+          setNetStatus('無法連接 Netlify 伺服器，請按「重連」再試', 'bg-rose-400', false);
+          setMultiplayerFeedback('暫時無法連線至雲端伺服器，請確認網路或稍後重試', 'error');
+        }
+      } finally {
+        net.initializing = false;
+      }
+    }
+
+    async function createRoom() {
+      if (!net.ready) {
+        setMultiplayerFeedback('尚未連接伺服器，請先點擊「重連」', 'error');
+        return;
+      }
+      setMultiplayerFeedback('正在建立雲端房間...', 'info');
+      dom.btnCreateRoom.disabled = true;
+
+      try {
+        const res = await apiPost({
+          action: 'create',
+          playerId: net.playerId,
+          nickname: getMyNickname(),
+          aiDelayMs: state.aiDelayMs
+        }, 8000);
+
+        if (!res || !res.ok || !res.room) {
+          throw new Error((res && res.error) || '建立房間失敗，請再試一次');
+        }
+
+        const room = unpackRoom(res.room);
+        if (!room) throw new Error('伺服器資料異常');
+
+        state.mode = 'online';
+        state.roomCode = room.roomCode;
+        state.hostId = room.hostId;
+        state.mySeatIndex = typeof res.seatIndex === 'number' ? res.seatIndex : 0;
+        state.lastSeenSeq = 0;
+        state.lastSeenRev = 0;
+
+        setMultiplayerFeedback('');
+        dom.welcomeModal.classList.add('hidden');
+        updateTopConnIndicator('ok');
+        applyRoomToState(room, true);
+        scheduleNextPoll();
+        showToast(`已建立雲端房間 ${room.roomCode}！`, false);
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : '建立房間失敗，請再試一次';
+        setMultiplayerFeedback(msg, 'error');
+        showToast(msg);
+      } finally {
+        dom.btnCreateRoom.disabled = !net.ready;
+      }
+    }
+
+    async function joinRoomByCode(rawCode) {
+      const code = sanitizeRoomCode(rawCode);
+      if (code.length !== 6) {
+        setMultiplayerFeedback('請輸入完整的 6 碼英文數字房號！', 'error');
+        showToast('請輸入 6 碼房號');
+        return;
+      }
+      if (!net.ready) {
+        setMultiplayerFeedback('連線尚未就緒，請先點擊「重連」', 'error');
+        return;
+      }
+
+      setMultiplayerFeedback(`正在搜尋並加入房間 ${code}...`, 'info');
+      dom.btnJoinRoom.disabled = true;
+
+      try {
+        const res = await apiPost({
+          action: 'join',
+          code,
+          playerId: net.playerId,
+          nickname: getMyNickname()
+        }, 8000);
+
+        if (!res || !res.ok || !res.room) {
+          throw new Error((res && res.error) || `找不到房號 ${code}，請確認房號正確且房主仍在房間內`);
+        }
+
+        const room = unpackRoom(res.room);
+        if (!room) throw new Error('房間資料異常');
+
+        state.mode = 'online';
+        state.roomCode = room.roomCode;
+        state.hostId = room.hostId;
+        state.mySeatIndex = typeof res.seatIndex === 'number' ? res.seatIndex : 0;
+        state.lastSeenSeq = 0;
+        state.lastSeenRev = 0;
+
+        setMultiplayerFeedback('');
+        dom.welcomeModal.classList.add('hidden');
+        updateTopConnIndicator('ok');
+        applyRoomToState(room, true);
+        scheduleNextPoll();
+        showToast(`成功加入房間 ${room.roomCode}！`, false);
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : `找不到房號 ${code}`;
+        setMultiplayerFeedback(msg, 'error');
+        showToast(msg);
+      } finally {
+        dom.btnJoinRoom.disabled = !net.ready;
+      }
+    }
+
+    async function hostStartOnlineRound(isNextRound = false) {
+      if (state.mode !== 'online' || !isHost() || !state.roomCode) return;
+      dom.btnHostStart.disabled = true;
+      dom.btnNextRound.disabled = true;
+      updateTopConnIndicator('syncing');
+
+      try {
+        const res = await apiPost({
+          action: 'start',
+          code: state.roomCode,
+          playerId: net.playerId,
+          isNextRound: Boolean(isNextRound),
+          aiDelayMs: state.aiDelayMs
+        }, 8000);
+
+        if (!res || !res.ok || !res.room) {
+          throw new Error((res && res.error) || '開局失敗，請再試一次');
+        }
+        const room = unpackRoom(res.room);
+        if (room) applyRoomToState(room, true);
+        scheduleNextPoll();
+      } catch (err) {
+        showToast((err && err.message) || '開局失敗，請再試一次');
+      } finally {
+        dom.btnHostStart.disabled = false;
+        if (isHost()) dom.btnNextRound.disabled = false;
+        updateTopConnIndicator('ok');
+      }
+    }
+
+    async function submitOnlineMove(playedHand) {
+      if (state.mode !== 'online' || !state.roomCode || net.pendingMove) return;
+      net.pendingMove = true;
+      updateTopConnIndicator('syncing');
+      renderTable();
+      updateSelectionUI();
+
+      const moveId = `${net.playerId.slice(-6)}_${state.lastSeenRev}_${Date.now().toString(36)}`;
+      const cardVals = playedHand ? playedHand.cards.map(c => c.val) : null;
+
+      try {
+        let res = null;
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            res = await apiPost({
+              action: 'move',
+              code: state.roomCode,
+              playerId: net.playerId,
+              moveId,
+              cards: cardVals
+            }, 7500);
+            break;
+          } catch (e) {
+            lastErr = e;
+            if (attempt < 2) await new Promise(r => setTimeout(r, 450));
+          }
+        }
+        if (!res) throw lastErr || new Error('網路連線異常');
+
+        if (res.room) {
+          const room = unpackRoom(res.room);
+          if (room) applyRoomToState(room, true);
+        }
+        if (!res.ok) {
+          sound.error();
+          showToast(res.error || '出牌失敗，已重新同步牌桌');
+        }
+      } catch (err) {
+        showToast('網路延遲較高，正在重新同步牌桌...');
+        pollRoomNow(true);
+      } finally {
+        net.pendingMove = false;
+        updateTopConnIndicator('ok');
+        renderTable();
+        updateSelectionUI();
+        scheduleNextPoll(state.status === 'playing' ? 450 : 1500);
+      }
+    }
+
+    function leaveRoom(notifyServer = true) {
+      stopRoomPolling();
+      clearAITimer();
+      net.pendingMove = false;
+
+      const prevMode = state.mode;
+      const prevCode = state.roomCode;
+
+      state.mode = 'single';
+      state.status = 'idle';
+      state.roomCode = null;
+      state.hostId = null;
+      state.lastSeenRev = 0;
+      state.lastSeenSeq = 0;
+      state.selectedIds.clear();
+
+      dom.lobbyModal.classList.add('hidden');
+      dom.resultModal.classList.add('hidden');
+      dom.welcomeModal.classList.remove('hidden');
+      renderSeats();
+
+      if (notifyServer && prevMode === 'online' && prevCode) {
+        apiPost({ action: 'leave', code: prevCode, playerId: net.playerId }, 4000, true)
+          .catch(() => {})
+          .finally(() => refreshOpenRooms(true));
+      } else {
+        refreshOpenRooms(true);
+      }
+    }
+
+    /* =========================================================
+       11. EVENT BINDINGS & LIFECYCLE HOOKS
+       ========================================================= */
+    dom.tabOnline.addEventListener('click', () => {
+      sound.click();
+      dom.tabOnline.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow-md';
+      dom.tabSingle.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100/85 hover:bg-white/10';
+      dom.panelOnline.classList.remove('hidden');
+      dom.panelSingle.classList.add('hidden');
+      refreshOpenRooms(true);
+    });
+
+    dom.tabSingle.addEventListener('click', () => {
+      sound.click();
+      dom.tabSingle.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow-md';
+      dom.tabOnline.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100/85 hover:bg-white/10';
+      dom.panelSingle.classList.remove('hidden');
+      dom.panelOnline.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sound.click();
+        state.aiDelayMs = Number(btn.dataset.speed) || 950;
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.className = 'speed-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-black/40 text-emerald-100 hover:bg-white/10 transition';
+        });
+        btn.className = 'speed-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-amber-400 bg-amber-400/20 text-amber-300 transition';
+      });
+    });
+
+    dom.btnRetryNet.addEventListener('click', () => { sound.click(); initNetwork(); });
+    dom.btnCreateRoom.addEventListener('click', () => { sound.click(); createRoom(); });
+    dom.btnJoinRoom.addEventListener('click', () => { sound.click(); joinRoomByCode(dom.inputRoomCode.value); });
+    dom.inputRoomCode.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoomByCode(dom.inputRoomCode.value); });
+
+    dom.topSyncBtn.addEventListener('click', () => {
+      sound.click();
+      if (state.mode === 'online' && state.roomCode) {
+        pollRoomNow(true);
+        showToast('已觸發即時牌桌同步', false);
+      }
+    });
+
+    dom.btnStartSingle.addEventListener('click', () => { sound.click(); startSinglePlayerGame(false); });
+
+    dom.btnCopyCode.addEventListener('click', () => {
+      sound.click();
+      if (state.roomCode && copyTextFallback(state.roomCode)) showToast(`已複製房號 ${state.roomCode}！`, false);
+      else showToast('請手動記下房號：' + (state.roomCode || ''), false);
+    });
+    dom.btnHostStart.addEventListener('click', () => { sound.click(); hostStartOnlineRound(false); });
+    dom.btnLobbyLeave.addEventListener('click', () => { sound.click(); leaveRoom(true); });
+
+    dom.btnSound.addEventListener('click', () => {
+      sound.muted = !sound.muted;
+      dom.btnSound.textContent = sound.muted ? '🔇 靜音' : '🔊 音效';
+      if (!sound.muted) sound.click();
+    });
+    dom.btnRules.addEventListener('click', () => { sound.click(); dom.rulesModal.classList.remove('hidden'); });
+    dom.btnCloseRules.addEventListener('click', () => dom.rulesModal.classList.add('hidden'));
+    dom.btnRulesOk.addEventListener('click', () => dom.rulesModal.classList.add('hidden'));
+
+    dom.btnHomeOrLeave.addEventListener('click', () => {
+      sound.click();
+      if (state.mode === 'online') leaveRoom(true);
+      else { clearAITimer(); dom.welcomeModal.classList.remove('hidden'); }
+    });
+
+    dom.btnSort.addEventListener('click', () => {
+      sound.click();
+      state.sortBy = state.sortBy === 'rank' ? 'suit' : 'rank';
+      renderMyHand();
+    });
+    dom.btnClear.addEventListener('click', () => {
+      sound.click();
+      state.selectedIds.clear();
+      state.hintCache = [];
+      syncHandSelectionClasses();
+    });
+    dom.btnHint.addEventListener('click', applyHint);
+
+    dom.btnPass.addEventListener('click', () => {
+      if (state.status !== 'playing' || state.currentPlayer !== state.mySeatIndex || state.isSubmitting || net.pendingMove) return;
+      if (!state.tableHand || state.isFirstTurnOfGame) {
+        sound.error();
+        showToast('目前為自由出牌，不能 PASS！');
+        return;
+      }
+      executeMove(state.mySeatIndex, null);
+    });
+
+    dom.btnPlay.addEventListener('click', () => {
+      if (state.status !== 'playing' || state.currentPlayer !== state.mySeatIndex || state.isSubmitting || net.pendingMove) return;
+      const myHand = state.hands[state.mySeatIndex] || [];
+      const selectedCards = myHand.filter(c => state.selectedIds.has(c.id));
+      const evaluated = evaluateHand(selectedCards);
+      if (!canBeat(evaluated, state.tableHand, state.isFirstTurnOfGame)) {
+        sound.error();
+        showToast('所選牌型無法打出！');
+        return;
+      }
+      executeMove(state.mySeatIndex, evaluated);
+    });
+
+    dom.btnNextRound.addEventListener('click', () => {
+      sound.click();
+      if (state.mode === 'online') hostStartOnlineRound(true);
+      else startSinglePlayerGame(true);
+    });
+    dom.btnResultHome.addEventListener('click', () => {
+      sound.click();
+      if (state.mode === 'online') leaveRoom(true);
+      else { clearAITimer(); dom.resultModal.classList.add('hidden'); dom.welcomeModal.classList.remove('hidden'); }
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.status === 'playing' || state.status === 'finished') {
+          renderTable();
+          renderMyHand();
+        }
+      }, 120);
+    });
+
+    // Resume syncing immediately when returning from mobile background or switching Wi-Fi / 5G
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopRoomPolling();
+        return;
+      }
+      if (state.mode === 'online' && state.roomCode) {
+        pollRoomNow(true);
+      } else if (!dom.welcomeModal.classList.contains('hidden')) {
+        refreshOpenRooms(true);
+      }
+      if (state.mode === 'single' && state.status === 'playing') {
+        const cur = state.seats[state.currentPlayer];
+        if (cur && cur.isAI && !state.aiTimer) {
+          scheduleAIIfNeeded(300);
+        }
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (state.mode === 'online' && state.roomCode) {
+        updateTopConnIndicator('syncing');
+        pollRoomNow(true);
+      }
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (state.mode === 'online' && state.roomCode) {
+        const body = JSON.stringify({ action: 'leave', code: state.roomCode, playerId: net.playerId });
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(API_ROOMS_URL, new Blob([body], { type: 'application/json' }));
+            return;
+          }
+        } catch (e) {}
+        try {
+          fetch(API_ROOMS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true });
+        } catch (e) {}
+      }
+    });
+
+    /* =========================================================
+       12. BOOTSTRAP
+       ========================================================= */
+    renderSeats();
+    startAIWatchdog();
+    initNetwork();
+  </script>
+</body>
+</html>
