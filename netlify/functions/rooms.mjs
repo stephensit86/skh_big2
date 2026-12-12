@@ -503,7 +503,7 @@ async function updateLobbyIndex(store, code, room) {
 
     const opts = entry && entry.etag ? { onlyIfMatch: entry.etag } : { onlyIfNew: true };
     const res = await store.setJSON(LOBBY_KEY, index, opts);
-    if (res && res.modified) return;
+    if (!res || res.modified) return;
   }
 }
 
@@ -520,7 +520,7 @@ async function mutateRoom(store, code, mutator) {
     if (outcome.noWrite) return outcome;
 
     const saveRes = await store.setJSON(key, outcome.room, { onlyIfMatch: entry.etag });
-    if (saveRes && saveRes.modified) {
+    if (!saveRes || saveRes.modified) {
       return outcome;
     }
   }
@@ -647,7 +647,7 @@ export default async (req) => {
           };
 
           const res = await store.setJSON(roomKey(code), room, { onlyIfNew: true });
-          if (res && res.modified) {
+          if (!res || res.modified) {
             await updateLobbyIndex(store, code, room);
             return jsonResponse({ ok: true, roomCode: code, seatIndex: 0, room: packRoomForPlayer(room, playerId) });
           }
